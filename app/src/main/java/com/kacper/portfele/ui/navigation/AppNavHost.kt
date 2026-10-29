@@ -9,16 +9,23 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.kacper.portfele.ui.walletlist.WalletListSampleData
+import com.kacper.portfele.ui.walletlist.WalletListScreen
 
 @Composable
 fun AppNavHost(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    var privacyMode by rememberSaveable { mutableStateOf(false) }
 
     NavHost(
         navController = navController,
@@ -26,19 +33,13 @@ fun AppNavHost(modifier: Modifier = Modifier) {
         modifier = modifier
     ) {
         composable<WalletListRoute> {
-            PlaceholderScreen(
-                title = "A · Lista portfeli",
-                actions = listOf(
-                    PlaceholderAction("Szczegóły portfela") {
-                        navController.navigate(WalletDetailsRoute(walletId = "demo"))
-                    },
-                    PlaceholderAction("Nowy portfel") {
-                        navController.navigate(WalletFormRoute())
-                    },
-                    PlaceholderAction("Ustawienia") {
-                        navController.navigate(SettingsRoute)
-                    }
-                )
+            WalletListScreen(
+                state = WalletListSampleData.state,
+                privacyMode = privacyMode,
+                onTogglePrivacy = { privacyMode = !privacyMode },
+                onWalletClick = { walletId -> navController.navigate(WalletDetailsRoute(walletId = walletId)) },
+                onAddWallet = { navController.navigate(WalletFormRoute()) },
+                onOpenSettings = { navController.navigate(SettingsRoute) }
             )
         }
 
