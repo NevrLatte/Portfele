@@ -19,6 +19,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.kacper.portfele.ui.entryform.EntryFormDemoRoute
+import com.kacper.portfele.ui.walletdetails.WalletDetailsSampleData
+import com.kacper.portfele.ui.walletdetails.WalletDetailsScreen
 import com.kacper.portfele.ui.walletlist.WalletListSampleData
 import com.kacper.portfele.ui.walletlist.WalletListScreen
 
@@ -55,27 +58,25 @@ fun AppNavHost(modifier: Modifier = Modifier) {
 
         composable<WalletDetailsRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<WalletDetailsRoute>()
-            PlaceholderScreen(
-                title = "C · Szczegóły portfela: ${route.walletId}",
-                actions = listOf(
-                    PlaceholderAction("Edytuj portfel") {
-                        navController.navigate(WalletFormRoute(walletId = route.walletId))
-                    },
-                    PlaceholderAction("Nowy wpis") {
-                        navController.navigate(EntryFormRoute(walletId = route.walletId))
-                    },
-                    PlaceholderAction("Wstecz") { navController.popBackStack() }
-                )
+            WalletDetailsScreen(
+                state = WalletDetailsSampleData.forWallet(route.walletId),
+                privacyMode = privacyMode,
+                onBack = { navController.popBackStack() },
+                onTogglePrivacy = { privacyMode = !privacyMode },
+                onEditWallet = { navController.navigate(WalletFormRoute(walletId = route.walletId)) },
+                onAddEntry = { navController.navigate(EntryFormRoute(walletId = route.walletId)) },
+                onEntryClick = { entryId ->
+                    navController.navigate(EntryFormRoute(walletId = route.walletId, entryId = entryId))
+                }
             )
         }
 
         composable<EntryFormRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<EntryFormRoute>()
-            PlaceholderScreen(
-                title = if (route.entryId == null) "D · Nowy wpis" else "D · Edytuj wpis",
-                actions = listOf(
-                    PlaceholderAction("Wstecz") { navController.popBackStack() }
-                )
+            EntryFormDemoRoute(
+                walletId = route.walletId,
+                entryId = route.entryId,
+                onDone = { navController.popBackStack() }
             )
         }
 
