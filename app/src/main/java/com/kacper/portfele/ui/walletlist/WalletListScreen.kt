@@ -53,6 +53,7 @@ data class WalletSummaryUi(
     val name: String,
     val currency: CurrencyCode,
     val valueMinor: Long,
+    val valuePlnMinor: Long,
     val profitMinor: Long,
     val profitPercent: BigDecimal,
     val goalMinor: Long?
@@ -76,6 +77,7 @@ object WalletListSampleData {
                 name = "Emerytura",
                 currency = CurrencyCode.PLN,
                 valueMinor = 1_245_697,
+                valuePlnMinor = 1_245_697,
                 profitMinor = 85_697,
                 profitPercent = BigDecimal("7.39"),
                 goalMinor = 5_000_000
@@ -85,6 +87,7 @@ object WalletListSampleData {
                 name = "Wakacje 2027",
                 currency = CurrencyCode.EUR,
                 valueMinor = 124_000,
+                valuePlnMinor = 526_752,
                 profitMinor = 0,
                 profitPercent = BigDecimal.ZERO,
                 goalMinor = 200_000
@@ -94,6 +97,7 @@ object WalletListSampleData {
                 name = "Akcje USA",
                 currency = CurrencyCode.USD,
                 valueMinor = 351_240,
+                valuePlnMinor = 1_365_332,
                 profitMinor = -18_760,
                 profitPercent = BigDecimal("-5.07"),
                 goalMinor = null
@@ -174,6 +178,9 @@ private fun WalletListContent(
             item { OfflineBanner(state.ratesDate) }
         }
         item { TotalCard(state, privacyMode) }
+        if (state.wallets.any { it.valuePlnMinor > 0 }) {
+            item { PortfolioCompositionCard(state.wallets, privacyMode) }
+        }
         item {
             Text(
                 text = "Twoje portfele",
