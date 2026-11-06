@@ -10,13 +10,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.kacper.portfele.ui.entryform.EntryFormDemoRoute
-import com.kacper.portfele.ui.settings.SettingsDemoRoute
+import com.kacper.portfele.ui.entryform.EntryFormDestination
+import com.kacper.portfele.ui.settings.SettingsDestination
 import com.kacper.portfele.ui.walletdetails.WalletDetailsSampleData
 import com.kacper.portfele.ui.walletdetails.WalletDetailsScreen
 import com.kacper.portfele.ui.walletform.WalletFormDemoRoute
-import com.kacper.portfele.ui.walletlist.WalletListSampleData
-import com.kacper.portfele.ui.walletlist.WalletListScreen
+import com.kacper.portfele.ui.walletlist.WalletListDestination
 
 @Composable
 fun AppNavHost(modifier: Modifier = Modifier) {
@@ -30,13 +29,12 @@ fun AppNavHost(modifier: Modifier = Modifier) {
         modifier = modifier
     ) {
         composable<WalletListRoute> {
-            WalletListScreen(
-                state = WalletListSampleData.state,
+            WalletListDestination(
                 privacyMode = privacyMode,
                 onTogglePrivacy = { privacyMode = !privacyMode },
-                onWalletClick = { walletId -> navController.navigate(WalletDetailsRoute(walletId = walletId)) },
-                onAddWallet = { navController.navigate(WalletFormRoute()) },
-                onOpenSettings = { navController.navigate(SettingsRoute) }
+                onWalletClick = { walletId -> navController.navigateSafely(WalletDetailsRoute(walletId = walletId)) },
+                onAddWallet = { navController.navigateSafely(WalletFormRoute()) },
+                onOpenSettings = { navController.navigateSafely(SettingsRoute) }
             )
         }
 
@@ -44,8 +42,8 @@ fun AppNavHost(modifier: Modifier = Modifier) {
             val route = backStackEntry.toRoute<WalletFormRoute>()
             WalletFormDemoRoute(
                 walletId = route.walletId,
-                onBack = { navController.popBackStack() },
-                onSaved = { navController.popBackStack() },
+                onBack = { navController.popBackStackSafely() },
+                onSaved = { navController.popBackStackSafely() },
                 onDeleted = { navController.popBackStack(WalletListRoute, inclusive = false) }
             )
         }
@@ -55,32 +53,32 @@ fun AppNavHost(modifier: Modifier = Modifier) {
             WalletDetailsScreen(
                 state = WalletDetailsSampleData.forWallet(route.walletId),
                 privacyMode = privacyMode,
-                onBack = { navController.popBackStack() },
+                onBack = { navController.popBackStackSafely() },
                 onTogglePrivacy = { privacyMode = !privacyMode },
-                onEditWallet = { navController.navigate(WalletFormRoute(walletId = route.walletId)) },
-                onAddEntry = { navController.navigate(EntryFormRoute(walletId = route.walletId)) },
+                onEditWallet = { navController.navigateSafely(WalletFormRoute(walletId = route.walletId)) },
+                onAddEntry = { navController.navigateSafely(EntryFormRoute(walletId = route.walletId)) },
                 onEntryClick = { entryId ->
-                    navController.navigate(EntryFormRoute(walletId = route.walletId, entryId = entryId))
+                    navController.navigateSafely(EntryFormRoute(walletId = route.walletId, entryId = entryId))
                 }
             )
         }
 
         composable<EntryFormRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<EntryFormRoute>()
-            EntryFormDemoRoute(
+            EntryFormDestination(
                 walletId = route.walletId,
                 entryId = route.entryId,
-                onDone = { navController.popBackStack() }
+                onDone = { navController.popBackStackSafely() }
             )
         }
 
         composable<SettingsRoute> {
-            SettingsDemoRoute(
+            SettingsDestination(
                 privacyMode = privacyMode,
                 onPrivacyModeChange = { privacyMode = it },
                 sensorEnabled = sensorEnabled,
                 onSensorEnabledChange = { sensorEnabled = it },
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStackSafely() }
             )
         }
     }

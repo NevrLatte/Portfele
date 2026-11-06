@@ -95,7 +95,8 @@ data class EntryFormUiState(
     val rateText: String = "",
     val rateStatus: RateStatus = RateStatus.NOT_NEEDED,
     val rateDate: LocalDate? = null,
-    val note: String = ""
+    val note: String = "",
+    val rateErrorMessage: String? = null
 ) {
     val needsRate: Boolean
         get() = type != EntryType.VALUATION && currency != walletCurrency
@@ -552,7 +553,8 @@ private fun RateSection(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "Nie udało się pobrać kursu (brak internetu). Wpisz kurs ręcznie lub spróbuj ponownie.",
+                        text = state.rateErrorMessage?.let { "$it Możesz też wpisać kurs ręcznie." }
+                            ?: "Nie udało się pobrać kursu (brak internetu). Wpisz kurs ręcznie lub spróbuj ponownie.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.weight(1f)
