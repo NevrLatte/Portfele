@@ -1,27 +1,20 @@
 package com.kacper.portfele.ui.navigation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.kacper.portfele.ui.entryform.EntryFormDemoRoute
+import com.kacper.portfele.ui.settings.SettingsDemoRoute
 import com.kacper.portfele.ui.walletdetails.WalletDetailsSampleData
 import com.kacper.portfele.ui.walletdetails.WalletDetailsScreen
+import com.kacper.portfele.ui.walletform.WalletFormDemoRoute
 import com.kacper.portfele.ui.walletlist.WalletListSampleData
 import com.kacper.portfele.ui.walletlist.WalletListScreen
 
@@ -29,6 +22,7 @@ import com.kacper.portfele.ui.walletlist.WalletListScreen
 fun AppNavHost(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     var privacyMode by rememberSaveable { mutableStateOf(false) }
+    var sensorEnabled by rememberSaveable { mutableStateOf(true) }
 
     NavHost(
         navController = navController,
@@ -48,11 +42,11 @@ fun AppNavHost(modifier: Modifier = Modifier) {
 
         composable<WalletFormRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<WalletFormRoute>()
-            PlaceholderScreen(
-                title = if (route.walletId == null) "B · Nowy portfel" else "B · Edytuj portfel",
-                actions = listOf(
-                    PlaceholderAction("Wstecz") { navController.popBackStack() }
-                )
+            WalletFormDemoRoute(
+                walletId = route.walletId,
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() },
+                onDeleted = { navController.popBackStack(WalletListRoute, inclusive = false) }
             )
         }
 
@@ -81,38 +75,13 @@ fun AppNavHost(modifier: Modifier = Modifier) {
         }
 
         composable<SettingsRoute> {
-            PlaceholderScreen(
-                title = "E · Ustawienia",
-                actions = listOf(
-                    PlaceholderAction("Wstecz") { navController.popBackStack() }
-                )
+            SettingsDemoRoute(
+                privacyMode = privacyMode,
+                onPrivacyModeChange = { privacyMode = it },
+                sensorEnabled = sensorEnabled,
+                onSensorEnabledChange = { sensorEnabled = it },
+                onBack = { navController.popBackStack() }
             )
-        }
-    }
-}
-
-private class PlaceholderAction(
-    val label: String,
-    val onClick: () -> Unit
-)
-
-@Composable
-private fun PlaceholderScreen(
-    title: String,
-    actions: List<PlaceholderAction>
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(text = title, style = MaterialTheme.typography.headlineSmall)
-        actions.forEach { action ->
-            Button(onClick = action.onClick) {
-                Text(action.label)
-            }
         }
     }
 }
