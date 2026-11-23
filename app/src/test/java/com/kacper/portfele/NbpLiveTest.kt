@@ -7,12 +7,14 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.junit.Ignore
 import org.junit.Test
 import retrofit2.HttpException
 import java.math.BigDecimal
 import java.time.LocalDate
 
-class NbpApiLiveTest {
+@Ignore("Test na żywo z API NBP: wymaga internetu i działającego serwera NBP, uruchamiaj ręcznie")
+class NbpLiveTest {
 
     private val api = NbpClient.create(enableLogging = true)
 

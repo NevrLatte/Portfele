@@ -76,7 +76,7 @@ data class WalletDetailsUiState(
     val valueMinor: Long = 0,
     val netDepositedMinor: Long = 0,
     val profitMinor: Long = 0,
-    val profitPercent: BigDecimal = BigDecimal.ZERO,
+    val profitPercent: BigDecimal? = BigDecimal.ZERO,
     val goalMinor: Long? = null,
     val lastValuationDate: String? = null,
     val months: List<EntryMonthUi> = emptyList()
@@ -295,7 +295,7 @@ private fun SmallLabel(text: String) {
 @Composable
 private fun ProfitBlock(
     profitMinor: Long,
-    percent: BigDecimal,
+    percent: BigDecimal?,
     currency: CurrencyCode,
     privacyMode: Boolean
 ) {
@@ -330,7 +330,7 @@ private fun ProfitBlock(
             )
         }
         Text(
-            text = if (privacyMode) "•••%" else formatPercent(percent),
+            text = if (privacyMode) "•••%" else percent?.let { formatPercent(it) } ?: "—",
             style = MaterialTheme.typography.bodySmall.amount(),
             color = color
         )

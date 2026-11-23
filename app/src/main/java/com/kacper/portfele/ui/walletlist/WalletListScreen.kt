@@ -55,7 +55,7 @@ data class WalletSummaryUi(
     val valueMinor: Long,
     val valuePlnMinor: Long,
     val profitMinor: Long,
-    val profitPercent: BigDecimal,
+    val profitPercent: BigDecimal?,
     val goalMinor: Long?
 )
 
@@ -64,9 +64,10 @@ data class WalletListUiState(
     val wallets: List<WalletSummaryUi> = emptyList(),
     val totalPlnMinor: Long = 0,
     val totalProfitPlnMinor: Long = 0,
-    val totalProfitPercent: BigDecimal = BigDecimal.ZERO,
+    val totalProfitPercent: BigDecimal? = BigDecimal.ZERO,
     val ratesDate: String = "",
-    val isOffline: Boolean = false
+    val isOffline: Boolean = false,
+    val missingRatesFor: List<CurrencyCode> = emptyList()
 )
 
 object WalletListSampleData {
@@ -225,7 +226,7 @@ private fun TotalCard(state: WalletListUiState, privacyMode: Boolean) {
                 privacyMode = privacyMode
             )
             Text(
-                text = "Kursy NBP z ${state.ratesDate} · ${state.wallets.size} ${walletsWord(state.wallets.size)}",
+                text = totalCaption(state),
                 style = MaterialTheme.typography.bodySmall,
                 color = LocalContentColor.current.copy(alpha = 0.8f),
                 modifier = Modifier.padding(top = 4.dp)
@@ -295,7 +296,7 @@ private fun WalletCard(
 @Composable
 private fun ProfitText(
     profitMinor: Long,
-    percent: BigDecimal,
+    percent: BigDecimal?,
     currency: CurrencyCode,
     privacyMode: Boolean
 ) {
@@ -326,7 +327,7 @@ private fun ProfitText(
             text = if (privacyMode) {
                 "••• (•••%)"
             } else {
-                "${formatMoney(profitMinor, currency, showPlus = true)} (${formatPercent(percent)})"
+                "${formatMoney(profitMinor, currency, showPlus = true)} (${percent?.let { formatPercent(it) } ?: "—"})"
             },
             style = MaterialTheme.typography.titleSmall.amount(),
             color = color
@@ -369,7 +370,7 @@ private fun OfflineBanner(ratesDate: String) {
                 modifier = Modifier.size(20.dp)
             )
             Text(
-                text = "Tryb offline · kursy z $ratesDate",
+                text = if (ratesDate.isBlank()) "Tryb offline · brak zapisanych kursów" else "Tryb offline · kursy z $ratesDate",
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -422,6 +423,16 @@ private fun EmptyContent(onAddWallet: () -> Unit, modifier: Modifier = Modifier)
 private fun LoadingContent(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         CircularProgressIndicator()
+    }
+}
+
+private fun totalCaption(state: WalletListUiState): String {
+    val count = "${state.wallets.size} ${walletsWord(state.wallets.size)}"
+    return when {
+        state.missingRatesFor.isNotEmpty() ->
+            "Suma niepełna – brak kursów: ${state.missingRatesFor.joinToString(", ") { it.name }}"
+        state.ratesDate.isBlank() -> count
+        else -> "Kursy NBP z ${state.ratesDate} · $count"
     }
 }
 

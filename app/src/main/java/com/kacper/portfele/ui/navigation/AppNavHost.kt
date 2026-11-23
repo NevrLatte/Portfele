@@ -12,9 +12,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.kacper.portfele.ui.entryform.EntryFormDestination
 import com.kacper.portfele.ui.settings.SettingsDestination
-import com.kacper.portfele.ui.walletdetails.WalletDetailsSampleData
-import com.kacper.portfele.ui.walletdetails.WalletDetailsScreen
-import com.kacper.portfele.ui.walletform.WalletFormDemoRoute
+import com.kacper.portfele.ui.walletdetails.WalletDetailsDestination
+import com.kacper.portfele.ui.walletform.WalletFormDestination
 import com.kacper.portfele.ui.walletlist.WalletListDestination
 
 @Composable
@@ -40,7 +39,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
 
         composable<WalletFormRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<WalletFormRoute>()
-            WalletFormDemoRoute(
+            WalletFormDestination(
                 walletId = route.walletId,
                 onBack = { navController.popBackStackSafely() },
                 onSaved = { navController.popBackStackSafely() },
@@ -50,8 +49,8 @@ fun AppNavHost(modifier: Modifier = Modifier) {
 
         composable<WalletDetailsRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<WalletDetailsRoute>()
-            WalletDetailsScreen(
-                state = WalletDetailsSampleData.forWallet(route.walletId),
+            WalletDetailsDestination(
+                walletId = route.walletId,
                 privacyMode = privacyMode,
                 onBack = { navController.popBackStackSafely() },
                 onTogglePrivacy = { privacyMode = !privacyMode },

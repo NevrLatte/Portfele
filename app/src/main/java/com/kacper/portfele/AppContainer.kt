@@ -1,0 +1,36 @@
+package com.kacper.portfele
+
+import android.content.Context
+import android.content.pm.ApplicationInfo
+import com.kacper.portfele.data.local.PortfeleDatabase
+import com.kacper.portfele.data.network.AndroidNetworkMonitor
+import com.kacper.portfele.data.network.NetworkMonitor
+import com.kacper.portfele.data.remote.nbp.NbpClient
+import com.kacper.portfele.data.repository.ExchangeRateRepository
+import com.kacper.portfele.data.repository.NbpExchangeRateRepository
+import com.kacper.portfele.data.repository.RoomWalletRepository
+import com.kacper.portfele.data.repository.WalletRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
+class AppContainer(context: Context) {
+
+    private val isDebuggable: Boolean =
+        (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    val applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val database: PortfeleDatabase = PortfeleDatabase.create(context)
+
+    val walletRepository: WalletRepository =
+        RoomWalletRepository(database.walletDao(), database.entryDao())
+
+    val exchangeRateRepository: ExchangeRateRepository = NbpExchangeRateRepository(
+        api = NbpClient.create(enableLogging = isDebuggable),
+        rateDao = database.rateDao(),
+        scope = applicationScope
+    )
+
+    val networkMonitor: NetworkMonitor = AndroidNetworkMonitor(context.applicationContext)
+}
