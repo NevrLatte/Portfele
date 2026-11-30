@@ -50,7 +50,6 @@ import com.kacper.portfele.ui.common.formatPercent
 import com.kacper.portfele.ui.common.maskedMoney
 import com.kacper.portfele.ui.theme.PortfeleTheme
 import com.kacper.portfele.ui.theme.amount
-import com.kacper.portfele.ui.walletlist.WalletListSampleData
 import java.math.BigDecimal
 import kotlin.math.roundToInt
 
@@ -111,24 +110,6 @@ object WalletDetailsSampleData {
             )
         )
     )
-
-    fun forWallet(walletId: String): WalletDetailsUiState {
-        if (walletId == emerytura.walletId) return emerytura
-        val summary = WalletListSampleData.state.wallets.firstOrNull { it.id == walletId }
-            ?: return emerytura.copy(walletId = walletId)
-        return WalletDetailsUiState(
-            walletId = summary.id,
-            name = summary.name,
-            currency = summary.currency,
-            valueMinor = summary.valueMinor,
-            netDepositedMinor = summary.valueMinor - summary.profitMinor,
-            profitMinor = summary.profitMinor,
-            profitPercent = summary.profitPercent,
-            goalMinor = summary.goalMinor,
-            lastValuationDate = null,
-            months = emptyList()
-        )
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -528,6 +509,14 @@ private fun WalletDetailsPrivacyPreview() {
 @Composable
 private fun WalletDetailsEmptyPreview() {
     PortfeleTheme(darkTheme = false) {
-        WalletDetailsScreen(WalletDetailsSampleData.forWallet("akcje-usa"), false, {}, {}, {}, {}, {})
+        WalletDetailsScreen(
+            WalletDetailsSampleData.emerytura.copy(
+                name = "Akcje USA",
+                currency = CurrencyCode.USD,
+                lastValuationDate = null,
+                months = emptyList()
+            ),
+            false, {}, {}, {}, {}, {}
+        )
     }
 }

@@ -56,8 +56,15 @@ class EntryFormViewModel(
             val entry = entryId?.let { walletRepository.getEntry(it) }
             existing = entry
             val otherEntries = walletRepository.observeEntries(walletId).first().filter { it.id != entryId }
-            val walletValue = summarizeWallet(otherEntries, wallet.targetMinor).valueMinor
-            _state.value = entryFormStateFor(wallet, walletValue, entry, zone, clock())
+            val summary = summarizeWallet(otherEntries, wallet.targetMinor)
+            _state.value = entryFormStateFor(
+                wallet = wallet,
+                walletValueMinor = summary.valueMinor,
+                entry = entry,
+                zone = zone,
+                now = clock(),
+                walletNetDepositedMinor = summary.netDepositedMinor
+            )
             val loaded = _state.value
             if (loaded.needsRate && loaded.rateText.isBlank()) loadRate()
         }

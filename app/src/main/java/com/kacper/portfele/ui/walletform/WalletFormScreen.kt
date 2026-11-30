@@ -45,8 +45,6 @@ import com.kacper.portfele.ui.common.AppIcons
 import com.kacper.portfele.ui.common.parseAmountToMinor
 import com.kacper.portfele.ui.theme.PortfeleTheme
 import com.kacper.portfele.ui.theme.amount
-import com.kacper.portfele.ui.walletdetails.WalletDetailsSampleData
-import com.kacper.portfele.ui.walletlist.WalletListSampleData
 
 data class WalletFormUiState(
     val isEdit: Boolean = false,
@@ -54,7 +52,8 @@ data class WalletFormUiState(
     val name: String = "",
     val nameTouched: Boolean = false,
     val currency: CurrencyCode = CurrencyCode.PLN,
-    val goalText: String = ""
+    val goalText: String = "",
+    val initialValueText: String = ""
 ) {
     val nameError: Boolean
         get() = nameTouched && name.isBlank()
@@ -69,47 +68,17 @@ data class WalletFormUiState(
             return goal == 0L
         }
 
+    val initialValueMinor: Long?
+        get() = if (initialValueText.isBlank()) 0L else parseAmountToMinor(initialValueText)
+
+    val initialValueError: Boolean
+        get() = initialValueMinor == null
+
     val currencyLocked: Boolean
         get() = isEdit && hasEntries
 
     val canSave: Boolean
-        get() = name.isNotBlank() && !goalError
-}
-
-object WalletFormSampleData {
-    fun initialState(walletId: String?): WalletFormUiState {
-        if (walletId == null) return WalletFormUiState()
-        val wallet = WalletListSampleData.state.wallets.firstOrNull { it.id == walletId }
-            ?: return WalletFormUiState()
-        val goal = wallet.goalMinor
-        return WalletFormUiState(
-            isEdit = true,
-            hasEntries = WalletDetailsSampleData.forWallet(walletId).months.isNotEmpty(),
-            name = wallet.name,
-            currency = wallet.currency,
-            goalText = if (goal == null) "" else "${goal / 100},${(goal % 100).toString().padStart(2, '0')}"
-        )
-    }
-}
-
-@Composable
-fun WalletFormDemoRoute(
-    walletId: String?,
-    onBack: () -> Unit,
-    onSaved: () -> Unit,
-    onDeleted: () -> Unit
-) {
-    var state by remember(walletId) { mutableStateOf(WalletFormSampleData.initialState(walletId)) }
-
-    WalletFormScreen(
-        state = state,
-        onBack = onBack,
-        onNameChange = { state = state.copy(name = it, nameTouched = true) },
-        onCurrencyChange = { state = state.copy(currency = it) },
-        onGoalChange = { state = state.copy(goalText = it) },
-        onSave = onSaved,
-        onDelete = onDeleted
-    )
+        get() = name.isNotBlank() && !goalError && (isEdit || !initialValueError)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -121,7 +90,8 @@ fun WalletFormScreen(
     onCurrencyChange: (CurrencyCode) -> Unit,
     onGoalChange: (String) -> Unit,
     onSave: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onInitialValueChange: (String) -> Unit = {}
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
 
@@ -186,6 +156,26 @@ fun WalletFormScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth()
             )
+
+            if (!state.isEdit) {
+                OutlinedTextField(
+                    value = state.initialValueText,
+                    onValueChange = onInitialValueChange,
+                    label = { Text("Stan portfela") },
+                    placeholder = { Text("0,00") },
+                    suffix = { Text(state.currency.symbol) },
+                    isError = state.initialValueError,
+                    supportingText = if (state.initialValueError) {
+                        { Text("Nieprawidłowa kwota, np. 47 000,00") }
+                    } else {
+                        null
+                    },
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.amount(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
             Spacer(Modifier.weight(1f))
 
@@ -326,7 +316,16 @@ private fun WalletFormNewPreview() {
 @Composable
 private fun WalletFormEditPreview() {
     PortfeleTheme(darkTheme = true) {
-        WalletFormScreen(WalletFormSampleData.initialState("emerytura"), {}, {}, {}, {}, {}, {})
+        WalletFormScreen(
+            WalletFormUiState(
+                isEdit = true,
+                hasEntries = true,
+                name = "Emerytura",
+                currency = CurrencyCode.PLN,
+                goalText = "50 000,00"
+            ),
+            {}, {}, {}, {}, {}, {}
+        )
     }
 }
 

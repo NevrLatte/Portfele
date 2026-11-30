@@ -44,9 +44,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -60,20 +58,14 @@ import com.kacper.portfele.domain.model.CurrencyCode
 import com.kacper.portfele.domain.model.EntryType
 import com.kacper.portfele.ui.common.AppIcons
 import com.kacper.portfele.ui.common.formatMoney
-import com.kacper.portfele.ui.common.formatRate
 import com.kacper.portfele.ui.common.parseAmountToMinor
 import com.kacper.portfele.ui.common.parseRate
 import com.kacper.portfele.ui.theme.PortfeleTheme
 import com.kacper.portfele.ui.theme.amount
-import com.kacper.portfele.ui.walletdetails.WalletDetailsSampleData
-import com.kacper.portfele.ui.walletlist.WalletListSampleData
-import kotlinx.coroutines.delay
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -87,6 +79,7 @@ data class EntryFormUiState(
     val walletName: String = "",
     val walletCurrency: CurrencyCode = CurrencyCode.PLN,
     val walletValueMinor: Long = 0,
+    val walletNetDepositedMinor: Long = 0,
     val type: EntryType = EntryType.DEPOSIT,
     val amountText: String = "",
     val currency: CurrencyCode = CurrencyCode.PLN,
@@ -124,6 +117,9 @@ data class EntryFormUiState(
     val exceedsWalletValue: Boolean
         get() = type == EntryType.WITHDRAWAL && (amountInWalletMinor ?: 0L) > walletValueMinor
 
+    val valuationWithoutDeposits: Boolean
+        get() = type == EntryType.VALUATION && walletNetDepositedMinor <= 0L
+
     val canSave: Boolean
         get() {
             val amount = amountMinor ?: return false
@@ -131,110 +127,6 @@ data class EntryFormUiState(
             if (needsRate && (rateStatus == RateStatus.LOADING || parseRate(rateText) == null)) return false
             return true
         }
-}
-
-object EntryFormSampleData {
-    private val ratesToPln = mapOf(
-        CurrencyCode.PLN to BigDecimal.ONE,
-        CurrencyCode.EUR to BigDecimal("4.2480"),
-        CurrencyCode.USD to BigDecimal("3.8915"),
-        CurrencyCode.GBP to BigDecimal("4.9120"),
-        CurrencyCode.CHF to BigDecimal("4.5230")
-    )
-
-    fun crossRate(from: CurrencyCode, to: CurrencyCode): BigDecimal {
-        val fromPln = ratesToPln.getValue(from)
-        val toPln = ratesToPln.getValue(to)
-        return fromPln.divide(toPln, 6, RoundingMode.HALF_UP)
-    }
-
-    fun rateDateFor(date: LocalDate): LocalDate {
-        var result = date
-        while (result.dayOfWeek == DayOfWeek.SATURDAY || result.dayOfWeek == DayOfWeek.SUNDAY) {
-            result = result.minusDays(1)
-        }
-        return result
-    }
-
-    fun initialState(walletId: String, entryId: String?): EntryFormUiState {
-        val wallet = WalletListSampleData.state.wallets.firstOrNull { it.id == walletId }
-        val walletCurrency = wallet?.currency ?: CurrencyCode.PLN
-        val base = EntryFormUiState(
-            walletName = wallet?.name ?: "Emerytura",
-            walletCurrency = walletCurrency,
-            walletValueMinor = wallet?.valueMinor ?: 0,
-            currency = walletCurrency
-        )
-        if (entryId == null) return base
-        val entry = WalletDetailsSampleData.emerytura.months
-            .flatMap { it.entries }
-            .firstOrNull { it.id == entryId }
-            ?: return base
-        val dateTime = LocalDateTime.parse(entry.dateTime, DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm"))
-        return base.copy(
-            isEdit = true,
-            type = entry.type,
-            amountText = amountInputText(entry.amountInWalletMinor),
-            date = dateTime.toLocalDate(),
-            time = dateTime.toLocalTime(),
-            note = entry.note
-        )
-    }
-
-    private fun amountInputText(minor: Long): String =
-        "${minor / 100},${(minor % 100).toString().padStart(2, '0')}"
-}
-
-@Composable
-fun EntryFormDemoRoute(
-    walletId: String,
-    entryId: String?,
-    onDone: () -> Unit
-) {
-    var state by remember(walletId, entryId) {
-        mutableStateOf(EntryFormSampleData.initialState(walletId, entryId))
-    }
-    var rateAttempt by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(state.needsRate, state.currency, state.date, rateAttempt) {
-        if (!state.needsRate) {
-            state = state.copy(rateStatus = RateStatus.NOT_NEEDED, rateText = "", rateDate = null)
-            return@LaunchedEffect
-        }
-        state = state.copy(rateStatus = RateStatus.LOADING)
-        delay(700)
-        if (state.currency == CurrencyCode.CHF && rateAttempt == 0) {
-            state = state.copy(rateStatus = RateStatus.ERROR, rateText = "", rateDate = null)
-        } else {
-            val rate = EntryFormSampleData.crossRate(state.currency, state.walletCurrency)
-            state = state.copy(
-                rateStatus = RateStatus.LOADED,
-                rateText = formatRate(rate),
-                rateDate = EntryFormSampleData.rateDateFor(state.date)
-            )
-        }
-    }
-
-    EntryFormScreen(
-        state = state,
-        onBack = onDone,
-        onTypeChange = { type ->
-            state = if (type == EntryType.VALUATION) {
-                state.copy(type = type, currency = state.walletCurrency)
-            } else {
-                state.copy(type = type)
-            }
-        },
-        onAmountChange = { state = state.copy(amountText = it) },
-        onCurrencyChange = { state = state.copy(currency = it) },
-        onDateChange = { state = state.copy(date = it) },
-        onTimeChange = { state = state.copy(time = it) },
-        onRateChange = { state = state.copy(rateText = it) },
-        onRetryRate = { rateAttempt++ },
-        onNoteChange = { state = state.copy(note = it) },
-        onSave = onDone,
-        onDelete = onDone
-    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -337,6 +229,14 @@ fun EntryFormScreen(
             if (state.exceedsWalletValue) {
                 Text(
                     text = "Uwaga: wypłata jest większa niż wartość portfela (${formatMoney(state.walletValueMinor, state.walletCurrency)}).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = PortfeleTheme.financeColors.loss
+                )
+            }
+
+            if (state.valuationWithoutDeposits) {
+                Text(
+                    text = "Uwaga: portfel nie ma jeszcze wpłat, więc cała wycena zostanie policzona jako zysk. Jeśli to pieniądze, które już masz, dodaj je jako wpłatę.",
                     style = MaterialTheme.typography.bodySmall,
                     color = PortfeleTheme.financeColors.loss
                 )

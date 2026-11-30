@@ -26,4 +26,14 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        (application as PortfeleApp).container.privacySensors.start()
+    }
+
+    override fun onStop() {
+        (application as PortfeleApp).container.privacySensors.stop()
+        super.onStop()
+    }
 }

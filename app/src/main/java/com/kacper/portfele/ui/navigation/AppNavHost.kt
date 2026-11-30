@@ -1,15 +1,16 @@
 package com.kacper.portfele.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.kacper.portfele.ui.AppViewModel
+import com.kacper.portfele.ui.common.rememberAppContainer
 import com.kacper.portfele.ui.entryform.EntryFormDestination
 import com.kacper.portfele.ui.settings.SettingsDestination
 import com.kacper.portfele.ui.walletdetails.WalletDetailsDestination
@@ -19,8 +20,9 @@ import com.kacper.portfele.ui.walletlist.WalletListDestination
 @Composable
 fun AppNavHost(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
-    var privacyMode by rememberSaveable { mutableStateOf(false) }
-    var sensorEnabled by rememberSaveable { mutableStateOf(true) }
+    val appViewModel: AppViewModel = viewModel(factory = AppViewModel.factory(rememberAppContainer()))
+    val settings by appViewModel.settings.collectAsState()
+    val privacyMode by appViewModel.privacyMode.collectAsState()
 
     NavHost(
         navController = navController,
@@ -30,7 +32,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
         composable<WalletListRoute> {
             WalletListDestination(
                 privacyMode = privacyMode,
-                onTogglePrivacy = { privacyMode = !privacyMode },
+                onTogglePrivacy = { appViewModel.togglePrivacy() },
                 onWalletClick = { walletId -> navController.navigateSafely(WalletDetailsRoute(walletId = walletId)) },
                 onAddWallet = { navController.navigateSafely(WalletFormRoute()) },
                 onOpenSettings = { navController.navigateSafely(SettingsRoute) }
@@ -53,7 +55,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                 walletId = route.walletId,
                 privacyMode = privacyMode,
                 onBack = { navController.popBackStackSafely() },
-                onTogglePrivacy = { privacyMode = !privacyMode },
+                onTogglePrivacy = { appViewModel.togglePrivacy() },
                 onEditWallet = { navController.navigateSafely(WalletFormRoute(walletId = route.walletId)) },
                 onAddEntry = { navController.navigateSafely(EntryFormRoute(walletId = route.walletId)) },
                 onEntryClick = { entryId ->
@@ -73,10 +75,12 @@ fun AppNavHost(modifier: Modifier = Modifier) {
 
         composable<SettingsRoute> {
             SettingsDestination(
-                privacyMode = privacyMode,
-                onPrivacyModeChange = { privacyMode = it },
-                sensorEnabled = sensorEnabled,
-                onSensorEnabledChange = { sensorEnabled = it },
+                hideAmounts = settings.hideAmounts,
+                onHideAmountsChange = { appViewModel.setHideAmounts(it) },
+                sensorEnabled = settings.proximitySensorEnabled,
+                onSensorEnabledChange = { appViewModel.setProximitySensorEnabled(it) },
+                shakeEnabled = settings.shakeEnabled,
+                onShakeEnabledChange = { appViewModel.setShakeEnabled(it) },
                 onBack = { navController.popBackStackSafely() }
             )
         }

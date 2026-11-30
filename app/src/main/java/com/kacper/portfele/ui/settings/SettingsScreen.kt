@@ -1,8 +1,5 @@
 package com.kacper.portfele.ui.settings
 
-import android.hardware.Sensor
-import android.hardware.SensorManager
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,76 +23,25 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.kacper.portfele.ui.common.AppIcons
 import com.kacper.portfele.ui.theme.PortfeleTheme
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 
 data class SettingsUiState(
     val hideAmounts: Boolean = false,
     val sensorEnabled: Boolean = true,
     val hasProximitySensor: Boolean = true,
+    val shakeEnabled: Boolean = true,
+    val hasAccelerometer: Boolean = true,
     val ratesUpdatedAt: String = "28.10.2026, 12:15",
     val isRefreshing: Boolean = false,
     val isOffline: Boolean = false,
     val appVersion: String = "1.0"
 )
-
-@Composable
-fun SettingsDemoRoute(
-    privacyMode: Boolean,
-    onPrivacyModeChange: (Boolean) -> Unit,
-    sensorEnabled: Boolean,
-    onSensorEnabledChange: (Boolean) -> Unit,
-    onBack: () -> Unit
-) {
-    val context = LocalContext.current
-    val hasSensor = remember {
-        val sensorManager = context.getSystemService(SensorManager::class.java)
-        sensorManager?.getDefaultSensor(Sensor.TYPE_PROXIMITY) != null
-    }
-    var ratesUpdatedAt by rememberSaveable { mutableStateOf("28.10.2026, 12:15") }
-    var isRefreshing by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
-
-    SettingsScreen(
-        state = SettingsUiState(
-            hideAmounts = privacyMode,
-            sensorEnabled = sensorEnabled && hasSensor,
-            hasProximitySensor = hasSensor,
-            ratesUpdatedAt = ratesUpdatedAt,
-            isRefreshing = isRefreshing
-        ),
-        message = message,
-        onMessageShown = { message = null },
-        onBack = onBack,
-        onHideAmountsChange = onPrivacyModeChange,
-        onSensorChange = onSensorEnabledChange,
-        onRefreshRates = {
-            scope.launch {
-                isRefreshing = true
-                delay(1000)
-                ratesUpdatedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm"))
-                isRefreshing = false
-                message = "Kursy zaktualizowane"
-            }
-        }
-    )
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -106,7 +52,8 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onHideAmountsChange: (Boolean) -> Unit,
     onSensorChange: (Boolean) -> Unit,
-    onRefreshRates: () -> Unit
+    onRefreshRates: () -> Unit,
+    onShakeChange: (Boolean) -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -147,13 +94,24 @@ fun SettingsScreen(
             SwitchRow(
                 title = "Ukrywaj po zasłonięciu czujnika",
                 subtitle = if (state.hasProximitySensor) {
-                    "Zasłoń górę ekranu dłonią, aby ukryć kwoty"
+                    "Zasłoń górę telefonu dłonią — kwoty znikną na czas zasłonięcia"
                 } else {
                     "Brak czujnika zbliżeniowego w tym urządzeniu"
                 },
                 checked = state.sensorEnabled,
                 enabled = state.hasProximitySensor,
                 onCheckedChange = onSensorChange
+            )
+            SwitchRow(
+                title = "Potrząśnij, aby ukryć kwoty",
+                subtitle = if (state.hasAccelerometer) {
+                    "Potrząśnięcie telefonem włącza lub wyłącza ukrywanie kwot"
+                } else {
+                    "Brak akcelerometru w tym urządzeniu"
+                },
+                checked = state.shakeEnabled,
+                enabled = state.hasAccelerometer,
+                onCheckedChange = onShakeChange
             )
 
             SectionDivider()
@@ -273,7 +231,13 @@ private fun SettingsDarkPreview() {
 private fun SettingsNoSensorPreview() {
     PortfeleTheme(darkTheme = false) {
         SettingsScreen(
-            SettingsUiState(hasProximitySensor = false, sensorEnabled = false, isRefreshing = true),
+            SettingsUiState(
+                hasProximitySensor = false,
+                sensorEnabled = false,
+                hasAccelerometer = false,
+                shakeEnabled = false,
+                isRefreshing = true
+            ),
             null, {}, {}, {}, {}, {}
         )
     }
