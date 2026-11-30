@@ -14,6 +14,8 @@ fun SettingsDestination(
     onSensorEnabledChange: (Boolean) -> Unit,
     shakeEnabled: Boolean,
     onShakeEnabledChange: (Boolean) -> Unit,
+    accountEmail: String?,
+    onSignOut: () -> Unit,
     onBack: () -> Unit
 ) {
     val container = rememberAppContainer()
@@ -29,7 +31,8 @@ fun SettingsDestination(
             sensorEnabled = sensorEnabled && hasProximity,
             hasProximitySensor = hasProximity,
             shakeEnabled = shakeEnabled && hasAccelerometer,
-            hasAccelerometer = hasAccelerometer
+            hasAccelerometer = hasAccelerometer,
+            accountEmail = accountEmail
         ),
         message = message,
         onMessageShown = viewModel::onMessageShown,
@@ -37,6 +40,7 @@ fun SettingsDestination(
         onHideAmountsChange = onHideAmountsChange,
         onSensorChange = onSensorEnabledChange,
         onRefreshRates = viewModel::refresh,
-        onShakeChange = onShakeEnabledChange
+        onShakeChange = onShakeEnabledChange,
+        onSignOut = onSignOut
     )
 }

@@ -12,6 +12,7 @@ import androidx.navigation.toRoute
 import com.kacper.portfele.ui.AppViewModel
 import com.kacper.portfele.ui.common.rememberAppContainer
 import com.kacper.portfele.ui.entryform.EntryFormDestination
+import com.kacper.portfele.ui.login.LoginDestination
 import com.kacper.portfele.ui.settings.SettingsDestination
 import com.kacper.portfele.ui.walletdetails.WalletDetailsDestination
 import com.kacper.portfele.ui.walletform.WalletFormDestination
@@ -19,8 +20,23 @@ import com.kacper.portfele.ui.walletlist.WalletListDestination
 
 @Composable
 fun AppNavHost(modifier: Modifier = Modifier) {
-    val navController = rememberNavController()
     val appViewModel: AppViewModel = viewModel(factory = AppViewModel.factory(rememberAppContainer()))
+    val user by appViewModel.currentUser.collectAsState()
+
+    if (user == null) {
+        LoginDestination()
+    } else {
+        MainNavHost(appViewModel = appViewModel, accountEmail = user?.email, modifier = modifier)
+    }
+}
+
+@Composable
+private fun MainNavHost(
+    appViewModel: AppViewModel,
+    accountEmail: String?,
+    modifier: Modifier = Modifier
+) {
+    val navController = rememberNavController()
     val settings by appViewModel.settings.collectAsState()
     val privacyMode by appViewModel.privacyMode.collectAsState()
 
@@ -81,6 +97,8 @@ fun AppNavHost(modifier: Modifier = Modifier) {
                 onSensorEnabledChange = { appViewModel.setProximitySensorEnabled(it) },
                 shakeEnabled = settings.shakeEnabled,
                 onShakeEnabledChange = { appViewModel.setShakeEnabled(it) },
+                accountEmail = accountEmail,
+                onSignOut = { appViewModel.signOut() },
                 onBack = { navController.popBackStackSafely() }
             )
         }

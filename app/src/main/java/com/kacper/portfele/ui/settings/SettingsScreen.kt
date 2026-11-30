@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -14,16 +15,21 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,6 +43,7 @@ data class SettingsUiState(
     val hasProximitySensor: Boolean = true,
     val shakeEnabled: Boolean = true,
     val hasAccelerometer: Boolean = true,
+    val accountEmail: String? = null,
     val ratesUpdatedAt: String = "28.10.2026, 12:15",
     val isRefreshing: Boolean = false,
     val isOffline: Boolean = false,
@@ -53,9 +60,32 @@ fun SettingsScreen(
     onHideAmountsChange: (Boolean) -> Unit,
     onSensorChange: (Boolean) -> Unit,
     onRefreshRates: () -> Unit,
-    onShakeChange: (Boolean) -> Unit = {}
+    onShakeChange: (Boolean) -> Unit = {},
+    onSignOut: () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    var showSignOutDialog by remember { mutableStateOf(false) }
+
+    if (showSignOutDialog) {
+        AlertDialog(
+            onDismissRequest = { showSignOutDialog = false },
+            title = { Text("Wylogować się?") },
+            text = { Text("Twoje portfele zostaną na tym telefonie. Aby je zobaczyć, zaloguj się ponownie.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showSignOutDialog = false
+                    onSignOut()
+                }) {
+                    Text("Wyloguj")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSignOutDialog = false }) {
+                    Text("Anuluj")
+                }
+            }
+        )
+    }
 
     LaunchedEffect(message) {
         if (message != null) {
@@ -83,6 +113,18 @@ fun SettingsScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
         ) {
+            SectionHeader("Konto")
+            ListItem(
+                headlineContent = { Text("Zalogowano jako") },
+                supportingContent = { Text(state.accountEmail ?: "—") },
+                trailingContent = {
+                    OutlinedButton(onClick = { showSignOutDialog = true }) {
+                        Text("Wyloguj")
+                    }
+                }
+            )
+
+            SectionDivider()
             SectionHeader("Prywatność")
             SwitchRow(
                 title = "Ukrywaj kwoty",
@@ -214,7 +256,7 @@ private fun SwitchRow(
 @Composable
 private fun SettingsLightPreview() {
     PortfeleTheme(darkTheme = false) {
-        SettingsScreen(SettingsUiState(), null, {}, {}, {}, {}, {})
+        SettingsScreen(SettingsUiState(accountEmail = "kacper@example.com"), null, {}, {}, {}, {}, {})
     }
 }
 

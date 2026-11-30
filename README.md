@@ -4,6 +4,7 @@ Aplikacja na Androida do śledzenia oszczędności podzielonych na portfele (cel
 
 ## Funkcje
 
+- **Konto użytkownika** (Firebase Authentication): rejestracja i logowanie e-mailem i hasłem, reset hasła mailem, wylogowanie w Ustawieniach. Sesja jest zapamiętywana, więc po restarcie nie trzeba logować się ponownie. Portfele nadal leżą lokalnie na telefonie.
 - **Portfele** z nazwą, walutą (PLN, EUR, USD, GBP, CHF) i opcjonalnym celem. Przy tworzeniu można podać początkowy stan portfela.
 - **Wpisy:** wpłata, wypłata, wycena (faktyczny stan portfela).
   - Wpłaty i wypłaty mogą być w innej walucie niż portfel. Są przeliczane po kursie NBP z dnia wpisu (w weekend lub święto po kursie z ostatniego dnia roboczego). Kurs i przeliczona kwota zapisują się razem z wpisem.
@@ -28,6 +29,7 @@ Aplikacja na Androida do śledzenia oszczędności podzielonych na portfele (cel
 | Baza danych | Room 2.8 (KSP) |
 | Sieć | Retrofit 3 + kotlinx.serialization, OkHttp |
 | Kursy walut | API NBP, tabela A (`https://api.nbp.pl/`) |
+| Logowanie | Firebase Authentication (BoM 34.19.0) |
 | Testy | JUnit 4 (JVM), AndroidX Test (instrumentacyjne, Room in-memory) |
 
 Kwoty są trzymane jako `Long` w groszach/centach, a kursy jako `BigDecimal`, żeby uniknąć błędów zaokrągleń typu `Double`.
@@ -45,9 +47,10 @@ com.kacper.portfele
 │   ├── repository   WalletRepository (Room), ExchangeRateRepository (NBP + cache w Room)
 │   ├── network      NetworkMonitor (ConnectivityManager)
 │   ├── settings     SettingsRepository (SharedPreferences)
+│   ├── auth         AuthRepository (Firebase Authentication)
 │   └── sensor       PrivacySensors, ShakeDetector
 └── ui
-    ├── walletlist, walletdetails, walletform, entryform, settings
+    ├── login, walletlist, walletdetails, walletform, entryform, settings
     ├── navigation   AppNavHost, trasy, bezpieczna nawigacja
     ├── common       ikony, formatowanie kwot, komunikaty błędów
     └── theme        kolory, typografia
@@ -62,14 +65,16 @@ com.kacper.portfele
 ## Uruchomienie
 
 1. Android Studio (testowane na wersji 2026.2.1), JDK z Android Studio.
-2. `File → Open` → folder projektu, poczekaj na Gradle Sync.
-3. Uruchom konfigurację `app` na emulatorze lub telefonie (minSdk 26, Android 8.0+).
+2. `File → Open` → folder projektu.
+3. W [konsoli Firebase](https://console.firebase.google.com/) utwórz projekt, dodaj aplikację Android `com.kacper.portfele`, pobierz `google-services.json` do folderu `app/` i włącz metodę logowania **E-mail/hasło** (Authentication → Sign-in method). Bez tego pliku projekt się nie zbuduje.
+4. Poczekaj na Gradle Sync.
+5. Uruchom konfigurację `app` na emulatorze lub telefonie (minSdk 26, Android 8.0+).
 
-Aplikacja startuje pusta. Pierwszy portfel dodajesz przyciskiem „+”.
+Przy pierwszym uruchomieniu załóż konto na ekranie logowania. Potem aplikacja startuje pusta, a pierwszy portfel dodajesz przyciskiem „+”.
 
 ## Testy
 
-- **Jednostkowe (JVM):** `app/src/test`, czyli logika wyceny, przeliczanie walut, mappery, repozytorium kursów z fałszywym API, wykrywanie potrząśnięcia. Uruchomienie: prawy przycisk na `app/src/test/java` → **Run 'Tests in…'**. Testy na żywym API NBP (`NbpLiveTest`) są domyślnie pominięte (`@Ignore`).
+- **Jednostkowe (JVM):** `app/src/test`, czyli logika wyceny, przeliczanie walut, mappery, repozytorium kursów z fałszywym API, wykrywanie potrząśnięcia, walidacja formularza logowania. Uruchomienie: prawy przycisk na `app/src/test/java` → **Run 'Tests in…'**. Testy na żywym API NBP (`NbpLiveTest`) są domyślnie pominięte (`@Ignore`).
 - **Instrumentacyjne:** `app/src/androidTest`, czyli baza Room, repozytorium portfeli i ustawienia. Wymagają włączonego emulatora lub telefonu.
 
 ### Czujniki na emulatorze

@@ -3,7 +3,7 @@ package com.kacper.portfele.data.sensor
 import kotlin.math.sqrt
 
 class ShakeDetector(
-    private val thresholdG: Float = 2.7f,
+    private val thresholdG: Float = 2.0f,
     private val windowMs: Long = 1_000L,
     private val minPeakGapMs: Long = 100L,
     private val cooldownMs: Long = 1_500L,

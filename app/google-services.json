@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "702932443363",
+    "project_id": "portfele-f2a8e",
+    "storage_bucket": "portfele-f2a8e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:702932443363:android:cfd105f1c9153342f625d6",
+        "android_client_info": {
+          "package_name": "com.kacper.portfele"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBYCcMxr2GYS9mFnqz473uOYqT5-6cw1ag"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.kacper.portfele.AppContainer
+import com.kacper.portfele.data.auth.AuthRepository
+import com.kacper.portfele.data.auth.AuthUser
 import com.kacper.portfele.data.sensor.isPrivacyActive
 import com.kacper.portfele.data.settings.AppSettings
 import com.kacper.portfele.data.settings.SettingsRepository
@@ -16,8 +18,11 @@ import kotlinx.coroutines.flow.stateIn
 
 class AppViewModel(
     private val settingsRepository: SettingsRepository,
+    private val authRepository: AuthRepository,
     isCovered: StateFlow<Boolean>
 ) : ViewModel() {
+
+    val currentUser: StateFlow<AuthUser?> = authRepository.currentUser
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings
 
@@ -46,10 +51,18 @@ class AppViewModel(
         settingsRepository.setShakeEnabled(value)
     }
 
+    fun signOut() {
+        authRepository.signOut()
+    }
+
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                AppViewModel(container.settingsRepository, container.privacySensors.isCovered)
+                AppViewModel(
+                    settingsRepository = container.settingsRepository,
+                    authRepository = container.authRepository,
+                    isCovered = container.privacySensors.isCovered
+                )
             }
         }
     }

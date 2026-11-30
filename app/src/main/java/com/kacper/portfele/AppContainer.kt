@@ -2,6 +2,8 @@ package com.kacper.portfele
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import com.kacper.portfele.data.auth.AuthRepository
+import com.kacper.portfele.data.auth.FirebaseAuthRepository
 import com.kacper.portfele.data.local.PortfeleDatabase
 import com.kacper.portfele.data.network.AndroidNetworkMonitor
 import com.kacper.portfele.data.network.NetworkMonitor
@@ -38,6 +40,8 @@ class AppContainer(context: Context) {
     val networkMonitor: NetworkMonitor = AndroidNetworkMonitor(context.applicationContext)
 
     val settingsRepository: SettingsRepository = SharedPreferencesSettingsRepository(context.applicationContext)
+
+    val authRepository: AuthRepository = FirebaseAuthRepository()
 
     val privacySensors: PrivacySensors = PrivacySensors(
         context = context.applicationContext,
