@@ -5,6 +5,7 @@ import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
+/** Zapytania SQL do tabeli wpisów. */
 @Dao
 interface EntryDao {
 

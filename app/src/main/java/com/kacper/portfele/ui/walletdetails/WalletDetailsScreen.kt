@@ -53,34 +53,6 @@ import com.kacper.portfele.ui.theme.amount
 import java.math.BigDecimal
 import kotlin.math.roundToInt
 
-data class EntryRowUi(
-    val id: String,
-    val type: EntryType,
-    val dateTime: String,
-    val note: String,
-    val amountInWalletMinor: Long,
-    val foreignText: String?
-)
-
-data class EntryMonthUi(
-    val label: String,
-    val entries: List<EntryRowUi>
-)
-
-data class WalletDetailsUiState(
-    val isLoading: Boolean = false,
-    val walletId: String = "",
-    val name: String = "",
-    val currency: CurrencyCode = CurrencyCode.PLN,
-    val valueMinor: Long = 0,
-    val netDepositedMinor: Long = 0,
-    val profitMinor: Long = 0,
-    val profitPercent: BigDecimal? = BigDecimal.ZERO,
-    val goalMinor: Long? = null,
-    val lastValuationDate: String? = null,
-    val months: List<EntryMonthUi> = emptyList()
-)
-
 object WalletDetailsSampleData {
     val emerytura = WalletDetailsUiState(
         walletId = "emerytura",
@@ -112,6 +84,7 @@ object WalletDetailsSampleData {
     )
 }
 
+/** Ekran szczegółów portfela: wartość, zysk, postęp celu i historia wpisów. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WalletDetailsScreen(

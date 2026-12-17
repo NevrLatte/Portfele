@@ -41,6 +41,7 @@ private data class ChartSlice(
     val color: Color
 )
 
+/** Karta z wykresem kołowym pokazującym, jaką część wszystkich oszczędności stanowi każdy portfel. */
 @Composable
 fun PortfolioCompositionCard(
     wallets: List<WalletSummaryUi>,

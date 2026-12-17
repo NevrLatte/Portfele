@@ -6,6 +6,7 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
+/** Zapamiętane kursy: bieżące (do listy portfeli) i historyczne (kurs z dnia wpisu). */
 @Dao
 interface RateDao {
 

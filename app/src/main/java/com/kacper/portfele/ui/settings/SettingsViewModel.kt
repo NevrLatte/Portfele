@@ -9,6 +9,7 @@ import com.kacper.portfele.AppContainer
 import com.kacper.portfele.data.network.NetworkMonitor
 import com.kacper.portfele.data.repository.ExchangeRateRepository
 import com.kacper.portfele.domain.model.LoadResult
+import com.kacper.portfele.ui.common.DATE_TIME_FORMAT
 import com.kacper.portfele.ui.common.toUserMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,7 +18,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.format.DateTimeFormatter
 
 class SettingsViewModel(
     private val repository: ExchangeRateRepository,
@@ -37,12 +37,13 @@ class SettingsViewModel(
         isRefreshing
     ) { rates, online, refreshing ->
         SettingsUiState(
-            ratesUpdatedAt = rates?.fetchedAt?.format(UPDATED_FORMAT) ?: "jeszcze nie pobrano",
+            ratesUpdatedAt = rates?.fetchedAt?.format(DATE_TIME_FORMAT) ?: "jeszcze nie pobrano",
             isRefreshing = refreshing,
             isOffline = !online
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState(ratesUpdatedAt = "…"))
 
+    /** Ręczne odświeżenie kursów przyciskiem w Ustawieniach. */
     fun refresh() {
         if (isRefreshing.value) return
         isRefreshing.value = true
@@ -61,8 +62,6 @@ class SettingsViewModel(
     }
 
     companion object {
-        private val UPDATED_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm")
-
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 SettingsViewModel(container.exchangeRateRepository, container.networkMonitor)

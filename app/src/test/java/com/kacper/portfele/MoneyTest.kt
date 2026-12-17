@@ -1,6 +1,7 @@
 package com.kacper.portfele
 
 import com.kacper.portfele.domain.model.CurrencyCode
+import com.kacper.portfele.ui.common.formatAmountInput
 import com.kacper.portfele.ui.common.formatMoney
 import com.kacper.portfele.ui.common.formatPercent
 import com.kacper.portfele.ui.common.formatRate
@@ -22,6 +23,13 @@ class MoneyTest {
         assertEquals("\u2212187,60\u00A0$", formatMoney(-18760, CurrencyCode.USD))
         assertEquals("+500,00\u00A0zł", formatMoney(50000, CurrencyCode.PLN, showPlus = true))
         assertEquals("0,00\u00A0zł", formatMoney(0, CurrencyCode.PLN, showPlus = true))
+    }
+
+    @Test
+    fun formatAmountInput_isReadableBackByParser() {
+        assertEquals("47000,00", formatAmountInput(4_700_000))
+        assertEquals("0,05", formatAmountInput(5))
+        assertEquals(4_700_000L, parseAmountToMinor(formatAmountInput(4_700_000)))
     }
 
     @Test

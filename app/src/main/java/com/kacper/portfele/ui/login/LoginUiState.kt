@@ -31,6 +31,7 @@ data class LoginUiState(
             confirmPasswordErrorFor(password, confirmPassword, mode) == null
 }
 
+/** Walidacja pól formularza logowania. Każda funkcja zwraca treść błędu albo null, gdy pole jest poprawne. */
 fun emailErrorFor(email: String): String? = when {
     email.isBlank() -> "Podaj adres e-mail"
     !EMAIL_REGEX.matches(email.trim()) -> "Nieprawidłowy adres e-mail"

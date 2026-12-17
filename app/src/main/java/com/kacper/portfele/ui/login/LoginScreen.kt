@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.kacper.portfele.ui.common.AppIcons
 import com.kacper.portfele.ui.theme.PortfeleTheme
 
+/** Ekran logowania i rejestracji. */
 @Composable
 fun LoginScreen(
     state: LoginUiState,

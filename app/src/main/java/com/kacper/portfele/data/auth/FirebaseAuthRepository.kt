@@ -19,6 +19,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
+/** Logowanie przez Firebase Authentication (e-mail i hasło). Firebase sam pamięta sesję po restarcie. */
 class FirebaseAuthRepository(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 ) : AuthRepository {
@@ -65,6 +66,7 @@ class FirebaseAuthRepository(
 
 private fun FirebaseUser.toAuthUser(): AuthUser = AuthUser(uid = uid, email = email)
 
+/** Zamienia wyjątki Firebase na nasze AuthError. */
 private fun Exception.toAuthError(): AuthError = when (this) {
     is FirebaseNetworkException -> AuthError.NO_INTERNET
     is FirebaseTooManyRequestsException -> AuthError.TOO_MANY_REQUESTS
@@ -85,6 +87,7 @@ private fun Exception.toAuthError(): AuthError = when (this) {
 private fun Exception.isConfigurationMissing(): Boolean =
     message?.contains("CONFIGURATION_NOT_FOUND") == true
 
+/** Czeka na wynik zadania Firebase (Task) wewnątrz korutyny, zamiast używać callbacków. */
 private suspend fun <T> Task<T>.awaitResult(): T = suspendCancellableCoroutine { continuation ->
     addOnCompleteListener { task ->
         val error = task.exception

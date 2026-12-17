@@ -57,78 +57,19 @@ import androidx.compose.ui.unit.dp
 import com.kacper.portfele.domain.model.CurrencyCode
 import com.kacper.portfele.domain.model.EntryType
 import com.kacper.portfele.ui.common.AppIcons
+import com.kacper.portfele.ui.common.DATE_FORMAT
+import com.kacper.portfele.ui.common.TIME_FORMAT
 import com.kacper.portfele.ui.common.formatMoney
-import com.kacper.portfele.ui.common.parseAmountToMinor
-import com.kacper.portfele.ui.common.parseRate
 import com.kacper.portfele.ui.theme.PortfeleTheme
 import com.kacper.portfele.ui.theme.amount
-import java.math.BigDecimal
-import java.math.RoundingMode
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.time.format.TextStyle as JavaTextStyle
 
-enum class RateStatus { NOT_NEEDED, LOADING, LOADED, ERROR }
-
-data class EntryFormUiState(
-    val isEdit: Boolean = false,
-    val walletName: String = "",
-    val walletCurrency: CurrencyCode = CurrencyCode.PLN,
-    val walletValueMinor: Long = 0,
-    val walletNetDepositedMinor: Long = 0,
-    val type: EntryType = EntryType.DEPOSIT,
-    val amountText: String = "",
-    val currency: CurrencyCode = CurrencyCode.PLN,
-    val date: LocalDate = LocalDate.now(),
-    val time: LocalTime = LocalTime.now().withSecond(0).withNano(0),
-    val rateText: String = "",
-    val rateStatus: RateStatus = RateStatus.NOT_NEEDED,
-    val rateDate: LocalDate? = null,
-    val note: String = "",
-    val rateErrorMessage: String? = null
-) {
-    val needsRate: Boolean
-        get() = type != EntryType.VALUATION && currency != walletCurrency
-
-    val amountMinor: Long?
-        get() = parseAmountToMinor(amountText)
-
-    val rate: BigDecimal?
-        get() = if (needsRate) parseRate(rateText) else BigDecimal.ONE
-
-    val amountInWalletMinor: Long?
-        get() {
-            val amount = amountMinor ?: return null
-            val currentRate = rate ?: return null
-            return BigDecimal(amount).multiply(currentRate).setScale(0, RoundingMode.HALF_UP).toLong()
-        }
-
-    val amountError: Boolean
-        get() = amountText.isNotBlank() &&
-                (amountMinor == null || (type != EntryType.VALUATION && amountMinor == 0L))
-
-    val rateError: Boolean
-        get() = needsRate && rateText.isNotBlank() && parseRate(rateText) == null
-
-    val exceedsWalletValue: Boolean
-        get() = type == EntryType.WITHDRAWAL && (amountInWalletMinor ?: 0L) > walletValueMinor
-
-    val valuationWithoutDeposits: Boolean
-        get() = type == EntryType.VALUATION && walletNetDepositedMinor <= 0L
-
-    val canSave: Boolean
-        get() {
-            val amount = amountMinor ?: return false
-            if (type != EntryType.VALUATION && amount == 0L) return false
-            if (needsRate && (rateStatus == RateStatus.LOADING || parseRate(rateText) == null)) return false
-            return true
-        }
-}
-
+/** Ekran dodawania i edycji wpisu: typ, kwota, waluta, data, kurs i notatka. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EntryFormScreen(
@@ -208,14 +149,14 @@ fun EntryFormScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PickerField(
                     label = "Data",
-                    value = state.date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")),
+                    value = state.date.format(DATE_FORMAT),
                     icon = AppIcons.Calendar,
                     onClick = { showDatePicker = true },
                     modifier = Modifier.weight(1f)
                 )
                 PickerField(
                     label = "Godzina",
-                    value = state.time.format(DateTimeFormatter.ofPattern("HH:mm")),
+                    value = state.time.format(TIME_FORMAT),
                     icon = AppIcons.Clock,
                     onClick = { showTimePicker = true },
                     modifier = Modifier.weight(1f)
@@ -505,7 +446,7 @@ private fun rateCaption(rateDate: LocalDate?): String {
     if (rateDate == null) return "Kurs NBP"
     val polish = Locale.forLanguageTag("pl")
     val day = rateDate.dayOfWeek.getDisplayName(JavaTextStyle.FULL, polish)
-    return "Kurs NBP z ${rateDate.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))} ($day)"
+    return "Kurs NBP z ${rateDate.format(DATE_FORMAT)} ($day)"
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -3,6 +3,10 @@ package com.kacper.portfele.domain.logic
 import java.math.BigDecimal
 import java.math.RoundingMode
 
+/**
+ * Udział każdego portfela w całości, w procentach. To dane do wykresu kołowego.
+ * Ujemne wartości są liczone jako 0.
+ */
 fun compositionPercents(values: List<Long>): List<BigDecimal> {
     val positives = values.map { it.coerceAtLeast(0L) }
     val total = positives.sum()

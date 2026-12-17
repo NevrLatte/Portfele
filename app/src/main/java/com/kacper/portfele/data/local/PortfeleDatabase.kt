@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
+/** Baza Room zapisana w pliku portfele.db: portfele, wpisy i zapamiętane kursy walut. */
 @Database(
     entities = [
         WalletEntity::class,

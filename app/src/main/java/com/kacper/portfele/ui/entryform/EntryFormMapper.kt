@@ -4,11 +4,13 @@ import com.kacper.portfele.domain.model.Entry
 import com.kacper.portfele.domain.model.EntryType
 import com.kacper.portfele.domain.model.ExchangeRateInfo
 import com.kacper.portfele.domain.model.Wallet
+import com.kacper.portfele.ui.common.formatAmountInput
 import com.kacper.portfele.ui.common.formatRate
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 
+/** Zamienia wypełniony formularz na Entry, razem z kursem i kwotą w walucie portfela. */
 fun EntryFormUiState.toEntry(
     id: String,
     walletId: String,
@@ -38,6 +40,7 @@ fun EntryFormUiState.toEntry(
     )
 }
 
+/** Przygotowuje stan formularza: pusty dla nowego wpisu albo wypełniony danymi edytowanego wpisu. */
 fun entryFormStateFor(
     wallet: Wallet,
     walletValueMinor: Long,
@@ -63,7 +66,7 @@ fun entryFormStateFor(
     return base.copy(
         isEdit = true,
         type = entry.type,
-        amountText = amountInputText(entry.amountMinor),
+        amountText = formatAmountInput(entry.amountMinor),
         currency = entry.currency,
         date = occurredAt.toLocalDate(),
         time = occurredAt.toLocalTime().withSecond(0).withNano(0),
@@ -73,6 +76,3 @@ fun entryFormStateFor(
         note = entry.note
     )
 }
-
-private fun amountInputText(minor: Long): String =
-    "${minor / 100},${(minor % 100).toString().padStart(2, '0')}"

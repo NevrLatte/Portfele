@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 
+/** Informuje, czy urządzenie ma dostęp do internetu. */
 interface NetworkMonitor {
     val isOnline: Flow<Boolean>
 }
@@ -19,6 +20,7 @@ class AndroidNetworkMonitor(context: Context) : NetworkMonitor {
     private val connectivityManager: ConnectivityManager =
         requireNotNull(context.getSystemService(ConnectivityManager::class.java))
 
+    /** Zamienia powiadomienia ConnectivityManager na Flow: true, gdy sieć ma potwierdzony dostęp do internetu. */
     override val isOnline: Flow<Boolean> = callbackFlow {
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {

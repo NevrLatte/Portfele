@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import com.kacper.portfele.ui.navigation.AppNavHost
 import com.kacper.portfele.ui.theme.PortfeleTheme
 
+/** Jedyne okno aplikacji. Ustawia motyw i nawigację, a ekrany przełącza AppNavHost. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,11 +28,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Aplikacja pojawiła się na ekranie: włączamy czujniki prywatności. */
     override fun onStart() {
         super.onStart()
         (application as PortfeleApp).container.privacySensors.start()
     }
 
+    /** Aplikacja zniknęła z ekranu: wyłączamy czujniki, żeby nie zużywały baterii. */
     override fun onStop() {
         (application as PortfeleApp).container.privacySensors.stop()
         super.onStop()

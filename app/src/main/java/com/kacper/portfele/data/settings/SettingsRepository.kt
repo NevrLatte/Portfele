@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
+/** Ustawienia użytkownika zapamiętywane po restarcie aplikacji. */
 data class AppSettings(
     val hideAmounts: Boolean = false,
     val proximitySensorEnabled: Boolean = true,
@@ -23,6 +24,7 @@ interface SettingsRepository {
     fun setShakeEnabled(value: Boolean)
 }
 
+/** Zapisuje ustawienia w SharedPreferences i udostępnia je jako StateFlow. */
 class SharedPreferencesSettingsRepository(
     context: Context,
     fileName: String = FILE_NAME

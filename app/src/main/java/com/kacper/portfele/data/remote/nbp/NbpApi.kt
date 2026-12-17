@@ -3,6 +3,7 @@ package com.kacper.portfele.data.remote.nbp
 import retrofit2.http.GET
 import retrofit2.http.Path
 
+/** Adresy API NBP (tabela A). Retrofit sam tworzy z tego interfejsu kod zapytań HTTP. */
 interface NbpApi {
 
     @GET("api/exchangerates/rates/a/{code}/?format=json")

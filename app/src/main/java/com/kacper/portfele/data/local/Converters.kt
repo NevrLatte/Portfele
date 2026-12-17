@@ -4,6 +4,7 @@ import androidx.room.TypeConverter
 import java.math.BigDecimal
 import java.time.LocalDate
 
+/** Uczy Room zapisywać BigDecimal i LocalDate jako tekst. */
 class Converters {
 
     @TypeConverter

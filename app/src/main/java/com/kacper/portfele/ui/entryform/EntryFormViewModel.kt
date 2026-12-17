@@ -31,6 +31,7 @@ import java.util.UUID
 
 enum class EntryFormResult { SAVED, DELETED }
 
+/** Formularz wpisu: wczytuje portfel i edytowany wpis, pobiera kurs NBP i zapisuje wynik w bazie. */
 class EntryFormViewModel(
     private val walletId: String,
     private val entryId: String?,
@@ -112,6 +113,7 @@ class EntryFormViewModel(
         _state.update { it.copy(note = note) }
     }
 
+    /** Zamienia stan formularza na Entry i zapisuje go w bazie. */
     fun save() {
         val current = _state.value
         if (!current.canSave || isBusy) return
@@ -143,6 +145,10 @@ class EntryFormViewModel(
         }
     }
 
+    /**
+     * Pobiera kurs z dnia wpisu, gdy waluta wpisu różni się od waluty portfela.
+     * Wcześniejsze, niedokończone pobieranie jest anulowane.
+     */
     private fun loadRate() {
         rateJob?.cancel()
         val current = _state.value

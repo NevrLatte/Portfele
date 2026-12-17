@@ -6,6 +6,7 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Instant
 
+/** Podsumowanie portfela wyliczone z jego wpisów. Wszystkie kwoty są w walucie portfela. */
 data class WalletSummary(
     val netDepositedMinor: Long,
     val valueMinor: Long,
@@ -15,6 +16,12 @@ data class WalletSummary(
     val lastValuationAt: Instant?
 )
 
+/**
+ * Najważniejsza logika aplikacji.
+ * Wartość = ostatnia wycena + późniejsze wpłaty − późniejsze wypłaty.
+ * Zysk = wartość − (suma wpłat − suma wypłat).
+ * Wpisy są liczone w kolejności daty, a przy tej samej dacie w kolejności dodania.
+ */
 fun summarizeWallet(entries: List<Entry>, targetMinor: Long?): WalletSummary {
     val ordered = entries.sortedWith(compareBy<Entry>({ it.occurredAt }, { it.createdAt }))
     var netDeposited = 0L

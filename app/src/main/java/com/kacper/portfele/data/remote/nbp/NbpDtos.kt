@@ -3,6 +3,7 @@ package com.kacper.portfele.data.remote.nbp
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
 
+/** DTO, czyli dokładny kształt JSON-a z NBP, zanim zamienimy go na nasze modele. */
 @Serializable
 data class NbpRatesResponseDto(
     val table: String,

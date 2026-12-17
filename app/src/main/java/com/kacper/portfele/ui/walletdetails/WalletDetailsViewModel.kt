@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import java.time.ZoneId
 
+/** Szczegóły portfela: łączy portfel z jego wpisami i zamienia je na UiState (buildWalletDetails). */
 class WalletDetailsViewModel(
     walletId: String,
     repository: WalletRepository,

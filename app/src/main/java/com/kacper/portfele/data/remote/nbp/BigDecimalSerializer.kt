@@ -11,6 +11,7 @@ import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.jsonPrimitive
 import java.math.BigDecimal
 
+/** Czyta kurs z JSON-a prosto do BigDecimal, bez utraty dokładności przez Double. */
 object BigDecimalSerializer : KSerializer<BigDecimal> {
 
     override val descriptor: SerialDescriptor =

@@ -10,6 +10,7 @@ import com.kacper.portfele.data.repository.WalletCurrencyLockedException
 import com.kacper.portfele.data.repository.WalletRepository
 import com.kacper.portfele.domain.model.CurrencyCode
 import com.kacper.portfele.domain.model.Wallet
+import com.kacper.portfele.ui.common.formatAmountInput
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +22,7 @@ import java.util.UUID
 
 enum class WalletFormResult { SAVED, DELETED }
 
+/** Formularz portfela. Gdy walletId jest null, tworzymy nowy portfel, w przeciwnym razie edytujemy istniejący. */
 class WalletFormViewModel(
     private val walletId: String?,
     private val repository: WalletRepository,
@@ -46,7 +48,7 @@ class WalletFormViewModel(
                     it.copy(
                         name = wallet.name,
                         currency = wallet.currency,
-                        goalText = wallet.targetMinor?.let { goalInputText(it) } ?: "",
+                        goalText = wallet.targetMinor?.let { formatAmountInput(it) } ?: "",
                         hasEntries = hasEntries
                     )
                 }
@@ -71,6 +73,7 @@ class WalletFormViewModel(
         _state.update { it.copy(initialValueText = text) }
     }
 
+    /** Zapisuje portfel. Dla nowego portfela zapisuje też „Stan początkowy” jako pierwszą wpłatę. */
     fun save() {
         val current = _state.value
         if (!current.canSave || isBusy) return
@@ -107,9 +110,6 @@ class WalletFormViewModel(
             _result.value = WalletFormResult.DELETED
         }
     }
-
-    private fun goalInputText(minor: Long): String =
-        "${minor / 100},${(minor % 100).toString().padStart(2, '0')}"
 
     companion object {
         fun factory(container: AppContainer, walletId: String?): ViewModelProvider.Factory = viewModelFactory {

@@ -9,6 +9,7 @@ import com.kacper.portfele.domain.model.Wallet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+/** Implementacja WalletRepository oparta na bazie Room. */
 class RoomWalletRepository(
     private val walletDao: WalletDao,
     private val entryDao: EntryDao
@@ -32,6 +33,10 @@ class RoomWalletRepository(
 
     override suspend fun hasEntries(walletId: String): Boolean = entryDao.countForWallet(walletId) > 0
 
+    /**
+     * Zapisuje portfel. Nie pozwala zmienić waluty portfela, który ma już wpisy,
+     * bo wtedy zapisane kwoty straciłyby sens.
+     */
     override suspend fun saveWallet(wallet: Wallet) {
         val existing = walletDao.getById(wallet.id)
         val currencyChanged = existing != null && existing.currency != wallet.currency.name

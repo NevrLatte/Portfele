@@ -10,6 +10,10 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import kotlin.coroutines.cancellation.CancellationException
 
+/**
+ * Zamienia wyjątek (brak sieci, timeout, kod HTTP, zły JSON) na nasz AppError.
+ * Odpowiedź 404 z treścią „Brak danych” oznacza, że NBP nie ma kursu dla tej daty.
+ */
 fun Throwable.toAppError(): AppError = when (this) {
     is HttpException -> if (code() == 404 && isNoDataResponse()) AppError.NoRatesForDate else AppError.Server(code())
     is SocketTimeoutException -> AppError.Timeout
@@ -28,6 +32,7 @@ private fun HttpException.isNoDataResponse(): Boolean {
     return body?.contains("Brak danych", ignoreCase = true) == true
 }
 
+/** Wykonuje zapytanie do NBP i zamiast rzucać wyjątek zwraca LoadResult.Success albo LoadResult.Error. */
 suspend fun <T> safeNbpCall(block: suspend () -> T): LoadResult<T> =
     try {
         LoadResult.Success(block())

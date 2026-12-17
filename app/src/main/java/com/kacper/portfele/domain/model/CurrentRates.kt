@@ -4,6 +4,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+/** Najnowsze kursy wszystkich walut i moment ich pobrania. */
 data class CurrentRates(
     val rates: Map<CurrencyCode, CurrencyRate>,
     val fetchedAt: LocalDateTime

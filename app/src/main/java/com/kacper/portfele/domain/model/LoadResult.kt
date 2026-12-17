@@ -1,5 +1,6 @@
 package com.kacper.portfele.domain.model
 
+/** Wynik operacji, która może się nie udać: Loading, Success z danymi albo Error z przyczyną. */
 sealed interface LoadResult<out T> {
     data object Loading : LoadResult<Nothing>
     data class Success<out T>(val data: T) : LoadResult<T>

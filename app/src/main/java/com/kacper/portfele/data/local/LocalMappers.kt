@@ -9,6 +9,7 @@ import com.kacper.portfele.domain.model.Wallet
 import java.time.Instant
 import java.time.LocalDate
 
+/** Mappery: zamieniają wiersze bazy (…Entity) na modele domeny i z powrotem. */
 fun WalletEntity.toDomain(): Wallet = Wallet(
     id = id,
     name = name,

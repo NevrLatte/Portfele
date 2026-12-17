@@ -2,6 +2,7 @@ package com.kacper.portfele.domain.model
 
 import java.time.Instant
 
+/** Portfel, czyli cel oszczędnościowy. Waluta jest ustalana przy tworzeniu, a cel zapisany w groszach (centach). */
 data class Wallet(
     val id: String,
     val name: String,

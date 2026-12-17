@@ -18,6 +18,10 @@ import com.kacper.portfele.ui.walletdetails.WalletDetailsDestination
 import com.kacper.portfele.ui.walletform.WalletFormDestination
 import com.kacper.portfele.ui.walletlist.WalletListDestination
 
+/**
+ * Bramka logowania: bez zalogowanego użytkownika pokazuje ekran logowania,
+ * a po zalogowaniu nawigację między ekranami aplikacji.
+ */
 @Composable
 fun AppNavHost(modifier: Modifier = Modifier) {
     val appViewModel: AppViewModel = viewModel(factory = AppViewModel.factory(rememberAppContainer()))
@@ -30,6 +34,7 @@ fun AppNavHost(modifier: Modifier = Modifier) {
     }
 }
 
+/** Mapa ekranów: każda trasa (Route) ma swój ekran. Ekran startowy to lista portfeli. */
 @Composable
 private fun MainNavHost(
     appViewModel: AppViewModel,

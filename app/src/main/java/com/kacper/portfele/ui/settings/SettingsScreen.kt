@@ -37,19 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.kacper.portfele.ui.common.AppIcons
 import com.kacper.portfele.ui.theme.PortfeleTheme
 
-data class SettingsUiState(
-    val hideAmounts: Boolean = false,
-    val sensorEnabled: Boolean = true,
-    val hasProximitySensor: Boolean = true,
-    val shakeEnabled: Boolean = true,
-    val hasAccelerometer: Boolean = true,
-    val accountEmail: String? = null,
-    val ratesUpdatedAt: String = "28.10.2026, 12:15",
-    val isRefreshing: Boolean = false,
-    val isOffline: Boolean = false,
-    val appVersion: String = "1.0"
-)
-
+/** Ekran ustawień: konto, prywatność (ukrywanie kwot i czujniki) oraz kursy walut. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -256,7 +244,10 @@ private fun SwitchRow(
 @Composable
 private fun SettingsLightPreview() {
     PortfeleTheme(darkTheme = false) {
-        SettingsScreen(SettingsUiState(accountEmail = "kacper@example.com"), null, {}, {}, {}, {}, {})
+        SettingsScreen(
+            SettingsUiState(accountEmail = "kacper@example.com", ratesUpdatedAt = "28.10.2026, 12:15"),
+            null, {}, {}, {}, {}, {}
+        )
     }
 }
 
@@ -264,7 +255,10 @@ private fun SettingsLightPreview() {
 @Composable
 private fun SettingsDarkPreview() {
     PortfeleTheme(darkTheme = true) {
-        SettingsScreen(SettingsUiState(hideAmounts = true), null, {}, {}, {}, {}, {})
+        SettingsScreen(
+            SettingsUiState(hideAmounts = true, ratesUpdatedAt = "28.10.2026, 12:15"),
+            null, {}, {}, {}, {}, {}
+        )
     }
 }
 

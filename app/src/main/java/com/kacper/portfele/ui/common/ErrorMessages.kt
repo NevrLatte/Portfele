@@ -3,6 +3,7 @@ package com.kacper.portfele.ui.common
 import com.kacper.portfele.data.auth.AuthError
 import com.kacper.portfele.domain.model.AppError
 
+/** Komunikaty błędów po polsku, gotowe do pokazania użytkownikowi. */
 fun AppError.toUserMessage(): String = when (this) {
     AppError.NoInternet -> "Brak połączenia z internetem. Sprawdź sieć i spróbuj ponownie."
     AppError.Timeout -> "Serwer NBP nie odpowiada. Spróbuj ponownie za chwilę."

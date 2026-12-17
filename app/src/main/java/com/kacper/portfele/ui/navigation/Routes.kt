@@ -2,6 +2,7 @@ package com.kacper.portfele.ui.navigation
 
 import kotlinx.serialization.Serializable
 
+/** Trasy nawigacji, czyli adresy ekranów. Parametry, np. walletId, są przekazywane przy przejściu na ekran. */
 @Serializable
 data object WalletListRoute
 

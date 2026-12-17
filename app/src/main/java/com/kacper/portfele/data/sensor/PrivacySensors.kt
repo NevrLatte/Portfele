@@ -22,9 +22,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.math.min
 
+/** Kwoty są ukryte, gdy użytkownik włączył ukrywanie albo gdy włączony czujnik zbliżeniowy jest zasłonięty. */
 fun isPrivacyActive(settings: AppSettings, isCovered: Boolean): Boolean =
     settings.hideAmounts || (settings.proximitySensorEnabled && isCovered)
 
+/**
+ * Obsługa czujników prywatności: zasłonięcie czujnika zbliżeniowego ukrywa kwoty,
+ * a potrząśnięcie telefonem przełącza ukrywanie.
+ */
 class PrivacySensors(
     context: Context,
     private val settingsRepository: SettingsRepository,
@@ -82,6 +87,7 @@ class PrivacySensors(
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
     }
 
+    /** Włącza czujniki zgodnie z ustawieniami i reaguje na zmianę ustawień. Wywoływana w MainActivity.onStart. */
     fun start() {
         if (job != null) return
         job = scope.launch(Dispatchers.Main.immediate) {
@@ -95,6 +101,7 @@ class PrivacySensors(
         }
     }
 
+    /** Wyłącza oba czujniki. Wywoływana w MainActivity.onStop. */
     fun stop() {
         job?.cancel()
         job = null

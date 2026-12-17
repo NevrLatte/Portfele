@@ -29,6 +29,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
+/** Kursy z API NBP zapamiętywane w Room. Dzięki temu aplikacja działa bez internetu na ostatnio pobranych kursach. */
 class NbpExchangeRateRepository(
     private val api: NbpApi,
     private val rateDao: RateDao,
@@ -42,6 +43,10 @@ class NbpExchangeRateRepository(
         .map { entities -> entities.toCurrentRates() }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
+    /**
+     * Pobiera kursy wszystkich walut naraz (async), dokłada PLN = 1 i zapisuje je w bazie.
+     * currentRates odświeży się sam, bo obserwuje bazę.
+     */
     override suspend fun refreshCurrentRates(): LoadResult<CurrentRates> {
         val result = safeNbpCall {
             coroutineScope {
@@ -65,6 +70,11 @@ class NbpExchangeRateRepository(
         }
     }
 
+    /**
+     * Data z przyszłości jest zamieniana na dziś, a PLN ma zawsze kurs 1.
+     * Najpierw szukamy kursu w bazie. Jeśli go nie ma, pytamy NBP o ostatnie 10 dni
+     * i bierzemy najnowszy kurs (w weekend lub święto NBP nie publikuje tabeli).
+     */
     override suspend fun getRateForDate(currency: CurrencyCode, date: LocalDate): LoadResult<CurrencyRate> {
         val currentDay = today()
         val targetDate = if (date.isAfter(currentDay)) currentDay else date
@@ -83,6 +93,7 @@ class NbpExchangeRateRepository(
         return result
     }
 
+    /** Pobiera kursy obu walut z danego dnia i dzieli je przez siebie (crossRate). */
     override suspend fun getCrossRateForDate(
         from: CurrencyCode,
         to: CurrencyCode,

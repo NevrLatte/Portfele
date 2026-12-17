@@ -1,5 +1,6 @@
 package com.kacper.portfele.domain.model
 
+/** Obsługiwane waluty i ich symbole. */
 enum class CurrencyCode(val symbol: String) {
     PLN("zł"),
     EUR("€"),

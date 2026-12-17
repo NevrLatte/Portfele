@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.kacper.portfele.AppContainer
 import com.kacper.portfele.PortfeleApp
 
+/** Daje ekranom dostęp do AppContainer z klasy aplikacji. */
 @Composable
 fun rememberAppContainer(): AppContainer {
     val context = LocalContext.current

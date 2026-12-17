@@ -1,5 +1,6 @@
 package com.kacper.portfele.domain.model
 
+/** Rodzaje błędów sieci i API NBP. Komunikaty dla użytkownika są w ui/common/ErrorMessages.kt. */
 sealed interface AppError {
     data object NoInternet : AppError
     data object Timeout : AppError

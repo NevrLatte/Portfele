@@ -7,6 +7,7 @@ import java.time.temporal.ChronoUnit
 
 const val INITIAL_VALUE_NOTE = "Stan początkowy"
 
+/** Tworzy wpłatę „Stan początkowy” dla nowego portfela. Dla kwoty 0 zwraca null (nie ma czego zapisać). */
 fun initialValueEntry(wallet: Wallet, amountMinor: Long, id: String): Entry? {
     if (amountMinor <= 0L) return null
     return Entry(

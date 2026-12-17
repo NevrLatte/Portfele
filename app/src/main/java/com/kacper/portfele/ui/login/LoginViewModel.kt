@@ -52,6 +52,7 @@ class LoginViewModel(
         }
     }
 
+    /** Sprawdza formularz, a potem loguje albo zakłada konto. Po sukcesie AppNavHost sam pokaże portfele. */
     fun submit() {
         val current = _uiState.value
         if (current.isBusy) return
@@ -74,6 +75,7 @@ class LoginViewModel(
         }
     }
 
+    /** Wysyła e-mail z linkiem do zmiany hasła. */
     fun resetPassword() {
         val current = _uiState.value
         if (current.isBusy) return

@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
+/** Stan wspólny dla całej aplikacji: zalogowany użytkownik, ustawienia i tryb prywatności. */
 class AppViewModel(
     private val settingsRepository: SettingsRepository,
     private val authRepository: AuthRepository,
@@ -26,6 +27,7 @@ class AppViewModel(
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings
 
+    /** Czy ukryć kwoty na wszystkich ekranach (ustawienie użytkownika + czujnik zbliżeniowy). */
     val privacyMode: StateFlow<Boolean> = combine(settings, isCovered) { current, covered ->
         isPrivacyActive(current, covered)
     }

@@ -16,6 +16,7 @@ import com.kacper.portfele.domain.model.CurrencyCode
 import com.kacper.portfele.domain.model.CurrentRates
 import com.kacper.portfele.domain.model.Entry
 import com.kacper.portfele.domain.model.Wallet
+import com.kacper.portfele.ui.common.DATE_FORMAT
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,8 +24,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
-import java.time.format.DateTimeFormatter
 
+/** Lista portfeli: łączy portfele, wpisy, kursy walut i stan sieci w jeden UiState. */
 class WalletListViewModel(
     walletRepository: WalletRepository,
     private val rateRepository: ExchangeRateRepository,
@@ -40,6 +41,7 @@ class WalletListViewModel(
         walletRepository.observeAllEntries()
     ) { wallets, entries -> wallets to entries.groupBy { it.walletId } }
 
+    /** Przelicza się sam, gdy zmieni się cokolwiek: portfel, wpis, kurs albo dostęp do internetu. */
     val uiState: StateFlow<WalletListUiState> = combine(
         walletsWithEntries,
         rateRepository.currentRates,
@@ -48,6 +50,7 @@ class WalletListViewModel(
         buildState(wallets, entriesByWallet, rates, online)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WalletListUiState(isLoading = true))
 
+    // Za każdym razem, gdy pojawia się internet, pobieramy świeże kursy.
     init {
         viewModelScope.launch {
             isOnline.collect { online ->
@@ -65,6 +68,7 @@ class WalletListViewModel(
         }
     }
 
+    /** Liczy podsumowanie każdego portfela oraz sumę i zysk wszystkich portfeli w PLN po bieżących kursach. */
     private fun buildState(
         wallets: List<Wallet>,
         entriesByWallet: Map<String, List<Entry>>,
@@ -114,8 +118,6 @@ class WalletListViewModel(
         if (currency == CurrencyCode.PLN) BigDecimal.ONE else rates?.plnPerUnit(currency)
 
     companion object {
-        private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
-
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 WalletListViewModel(

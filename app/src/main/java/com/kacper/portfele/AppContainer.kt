@@ -19,11 +19,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
+/**
+ * Jedno miejsce, w którym powstają wszystkie narzędzia aplikacji: baza, repozytoria, API, logowanie i czujniki.
+ * Każde narzędzie tworzone jest raz i przekazywane dalej (ręczne wstrzykiwanie zależności).
+ */
 class AppContainer(context: Context) {
 
     private val isDebuggable: Boolean =
         (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
+    /** Zadania w tle, które żyją tak długo jak aplikacja (kursy walut, czujniki). */
     val applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val database: PortfeleDatabase = PortfeleDatabase.create(context)

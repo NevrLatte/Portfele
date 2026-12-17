@@ -8,6 +8,7 @@ import java.time.format.DateTimeParseException
 
 class NbpMappingException(message: String) : Exception(message)
 
+/** Zamienia odpowiedź NBP na listę kursów. */
 fun NbpRatesResponseDto.toDomain(): List<CurrencyRate> {
     val currencyCode = CurrencyCode.fromCode(code)
         ?: throw NbpMappingException("Nieobsługiwana waluta: $code")
@@ -15,6 +16,7 @@ fun NbpRatesResponseDto.toDomain(): List<CurrencyRate> {
     return rates.map { it.toDomain(currencyCode) }
 }
 
+/** Najnowszy kurs z odpowiedzi. Przy przedziale dat jest to kurs z ostatniego dnia roboczego. */
 fun NbpRatesResponseDto.latestRate(): CurrencyRate =
     toDomain().maxBy { it.effectiveDate }
 

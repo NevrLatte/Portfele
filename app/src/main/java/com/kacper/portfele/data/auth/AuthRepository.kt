@@ -23,6 +23,7 @@ sealed interface AuthResult {
     data class Failure(val error: AuthError) : AuthResult
 }
 
+/** Logowanie użytkownika. currentUser ma wartość null, gdy nikt nie jest zalogowany. */
 interface AuthRepository {
 
     val currentUser: StateFlow<AuthUser?>

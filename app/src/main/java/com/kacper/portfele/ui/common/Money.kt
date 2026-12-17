@@ -8,6 +8,7 @@ import kotlin.math.abs
 private const val NBSP = '\u00A0'
 private const val MINUS = '\u2212'
 
+/** Formatuje grosze na tekst w polskim stylu, np. 123456 → „1 234,56 zł”. */
 fun formatMoney(minor: Long, currency: CurrencyCode, showPlus: Boolean = false): String {
     val sign = when {
         minor < 0 -> MINUS.toString()
@@ -26,6 +27,11 @@ fun formatMoney(minor: Long, currency: CurrencyCode, showPlus: Boolean = false):
     return "$sign$majorText,$centsText$NBSP${currency.symbol}"
 }
 
+/** Kwota w groszach jako tekst do pola edycji, np. 4700000 → „47000,00”. */
+fun formatAmountInput(minor: Long): String =
+    "${minor / 100},${(minor % 100).toString().padStart(2, '0')}"
+
+/** Kwota zakryta w trybie prywatności. */
 fun maskedMoney(currency: CurrencyCode): String = "•••••$NBSP${currency.symbol}"
 
 fun formatPercent(value: BigDecimal, showPlus: Boolean = true): String {
@@ -42,6 +48,10 @@ fun formatPercent(value: BigDecimal, showPlus: Boolean = true): String {
 fun formatRate(rate: BigDecimal): String =
     rate.setScale(4, RoundingMode.HALF_UP).toPlainString().replace('.', ',')
 
+/**
+ * Zamienia kwotę wpisaną przez użytkownika na grosze. Akceptuje przecinek, kropkę i spacje.
+ * Zwraca null, gdy tekst nie jest poprawną kwotą.
+ */
 fun parseAmountToMinor(text: String): Long? {
     val cleaned = text.trim()
         .replace(" ", "")
@@ -55,6 +65,7 @@ fun parseAmountToMinor(text: String): Long? {
     return major * 100 + cents
 }
 
+/** Zamienia wpisany kurs na BigDecimal. Zwraca null, gdy kurs jest niepoprawny. */
 fun parseRate(text: String): BigDecimal? {
     val cleaned = text.trim().replace(",", ".")
     val pattern = Regex("^\\d{1,6}(\\.\\d{1,6})?$")

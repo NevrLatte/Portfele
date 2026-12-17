@@ -3,21 +3,20 @@ package com.kacper.portfele.ui.walletdetails
 import com.kacper.portfele.domain.logic.summarizeWallet
 import com.kacper.portfele.domain.model.Entry
 import com.kacper.portfele.domain.model.Wallet
+import com.kacper.portfele.ui.common.DATE_FORMAT
+import com.kacper.portfele.ui.common.DATE_TIME_FORMAT
 import com.kacper.portfele.ui.common.formatMoney
 import com.kacper.portfele.ui.common.formatRate
 import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-
-private val DATE_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm")
-private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
 private val POLISH_MONTHS = listOf(
     "Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec",
     "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"
 )
 
+/** Buduje dane ekranu szczegółów: podsumowanie (summarizeWallet) i wpisy pogrupowane po miesiącach, od najnowszych. */
 fun buildWalletDetails(wallet: Wallet, entries: List<Entry>, zone: ZoneId): WalletDetailsUiState {
     val summary = summarizeWallet(entries, wallet.targetMinor)
     val newestFirst = entries.sortedWith(

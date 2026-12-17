@@ -8,6 +8,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 
+/** Tworzy klienta Retrofit dla API NBP: limity czasu, parser JSON i (w wersji deweloperskiej) logi zapytań. */
 object NbpClient {
 
     private const val BASE_URL = "https://api.nbp.pl/"

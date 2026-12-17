@@ -5,6 +5,7 @@ import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
+/** Zapytania SQL do tabeli portfeli. Funkcje zwracające Flow same podają nowe dane po każdej zmianie w bazie. */
 @Dao
 interface WalletDao {
 

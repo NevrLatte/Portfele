@@ -86,6 +86,5 @@ object AppIcons {
         "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z",
         "M8 11V7a4 4 0 0 1 8 0v4"
     )
-    val Check = strokeIcon("Check", "M20 6L9 17l-5-5")
     val Alert = strokeIcon("Alert", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0z", "M12 8v4", "M12 16h.01")
 }

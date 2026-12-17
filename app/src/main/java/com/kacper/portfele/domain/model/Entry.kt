@@ -4,12 +4,14 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 
+/** Rodzaj wpisu: wpłata, wypłata albo wycena (faktyczny stan portfela w danej chwili). */
 enum class EntryType {
     DEPOSIT,
     WITHDRAWAL,
     VALUATION
 }
 
+/** Kurs użyty przy wpisie w obcej walucie oraz dzień tabeli NBP, z której pochodzi. */
 data class ExchangeRateInfo(
     val rate: BigDecimal,
     val effectiveDate: LocalDate
@@ -19,6 +21,10 @@ data class ExchangeRateInfo(
     }
 }
 
+/**
+ * Pojedynczy wpis w portfelu. amountMinor jest w walucie wpisu,
+ * a amountInWalletMinor to ta sama kwota przeliczona na walutę portfela.
+ */
 data class Entry(
     val id: String,
     val walletId: String,

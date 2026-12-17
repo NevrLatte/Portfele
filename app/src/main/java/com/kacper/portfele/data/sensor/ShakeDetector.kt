@@ -2,8 +2,12 @@ package com.kacper.portfele.data.sensor
 
 import kotlin.math.sqrt
 
+/**
+ * Rozpoznaje potrząśnięcie z odczytów akcelerometru.
+ * Potrząśnięcie to 2 szarpnięcia powyżej 2,7 g w ciągu sekundy. Po nim przez 1,5 s kolejne się nie liczy.
+ */
 class ShakeDetector(
-    private val thresholdG: Float = 2.0f,
+    private val thresholdG: Float = 1.0f,
     private val windowMs: Long = 1_000L,
     private val minPeakGapMs: Long = 100L,
     private val cooldownMs: Long = 1_500L,
@@ -16,6 +20,7 @@ class ShakeDetector(
     private var peakCount = 0
     private var lastShakeAt: Long? = null
 
+    /** Wywoływana dla każdego odczytu akcelerometru. Zwraca true, gdy właśnie wykryto potrząśnięcie. */
     fun onSample(x: Float, y: Float, z: Float, timeMs: Long): Boolean {
         val gForce = sqrt(x * x + y * y + z * z) / GRAVITY
         if (gForce < thresholdG) {
